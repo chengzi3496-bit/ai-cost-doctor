@@ -11,6 +11,18 @@
 
 ---
 
+## 免费在线工具
+
+除本 CLI 外，另有 5 个零登录、浏览器本地运行的免费在线工具，可配合排错与算账使用（无需注册，不上传数据）：
+
+- [Token 实时字数与算费器](https://chathds.com/tools/token-counter?ref=gh-ai-cost-doctor)：基于 MIT `gpt-tokenizer` 在浏览器本地计算 Token 数与各模型调用费用，文本不离开本机。
+- [Claude / ChatGPT 网络环境与防封风险自检器](https://chathds.com/tools/env-check?ref=gh-ai-cost-doctor)：3 秒 5 项并发体检（出口、时区、语言一致性），不记录原始 IP。
+- [四大 AI 厂商实时状态监控面板](https://chathds.com/status/?ref=gh-ai-cost-doctor)：OpenAI / Anthropic / Gemini / Cursor 实时状态与延迟。
+- [在线工具箱总览](https://chathds.com/tools/?ref=gh-ai-cost-doctor)：全部免费在线工具入口。
+- [30 项报错急救索引](https://chathds.com/fix/?ref=gh-ai-cost-doctor)：常见报错的根因与排查步骤速查。
+
+---
+
 ## 核心功能
 
 | 子命令 | 解决什么问题 | 运行方式 |
