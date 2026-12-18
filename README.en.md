@@ -11,6 +11,18 @@ Built purely with the Node.js >= 18 standard library (**zero third-party runtime
 
 ---
 
+## Free Online Tools
+
+Five zero-login, browser-local web tools complement this CLI for error diagnosis and cost estimation (no registration, no data upload):
+
+- [Token Counter & Cost Calculator](https://chathds.com/tools/token-counter?ref=gh-ai-cost-doctor): Computes token counts and per-model API costs locally in the browser via MIT `gpt-tokenizer`; text never leaves the machine.
+- [Claude / ChatGPT Network Environment & Ban-Risk Self-Check](https://chathds.com/tools/env-check?ref=gh-ai-cost-doctor): 5 concurrent checks in ~3 seconds (egress, timezone, and locale consistency); no raw IP is recorded.
+- [Live Status Dashboard for the Big Four](https://chathds.com/status/?ref=gh-ai-cost-doctor): Real-time status and latency for OpenAI / Anthropic / Gemini / Cursor.
+- [Toolbox Overview](https://chathds.com/tools/?ref=gh-ai-cost-doctor): All free web tools in one place.
+- [30-Entry Error Fix Index](https://chathds.com/fix/?ref=gh-ai-cost-doctor): Root causes and troubleshooting steps for common errors.
+
+---
+
 ## Features
 
 - **`diagnose`** — Matches 36 real-world AI coding, billing, proxy, and quota errors **100% locally offline** (Claude Code, Anthropic, ChatGPT, OpenAI Codex, Cursor, Gemini). Automatically redacts `sk-`, `Bearer`, API header keys, Google API keys, GitHub tokens, and JWTs before echoing output.
