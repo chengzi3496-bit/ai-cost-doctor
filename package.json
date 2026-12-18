@@ -1,0 +1,44 @@
+{
+  "name": "ai-cost-doctor",
+  "version": "1.0.0",
+  "description": "Offline-first AI coding error diagnostics, subscription vs API cost calculator, and live provider status CLI + Agent Skill.",
+  "type": "module",
+  "main": "./src/cli.js",
+  "bin": {
+    "ai-cost-doctor": "./bin/ai-cost-doctor.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "data/",
+    "skills/",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/ai-cost-doctor.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "claude-code",
+    "openai-codex",
+    "ai-cli",
+    "developer-tools",
+    "agent-skills",
+    "cost-calculator",
+    "troubleshooting"
+  ],
+  "homepage": "https://chathds.com/tools/?ref=gh-ai-cost-doctor",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chengzi3496-bit/ai-cost-doctor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chengzi3496-bit/ai-cost-doctor/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
