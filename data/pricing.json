@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "defaultFx": 6.7,
+    "fxNote": "参考汇率 1 USD ≈ ¥6.70，所有价格均为历史参考价，最终以官方或结算页实时页面为准。",
+    "updatedAt": "2026-12-18",
+    "weeksPerMonth": 4.33,
+    "defaultInputRatio": 0.85,
+    "defaultOutputRatio": 0.15,
+    "defaultCacheHitRate": 0.5,
+    "priceMatrixUrl": "https://chathds.com/tools/ai-price-matrix?ref=gh-ai-cost-doctor",
+    "costCalculatorUrl": "https://chathds.com/tools/cost-calculator?ref=gh-ai-cost-doctor"
+  },
+  "providers": {
+    "claude": {
+      "label": "Anthropic Claude (含 Claude Code)",
+      "tokensPerHourM": 0.55,
+      "cacheDiscount": 0.9,
+      "subscriptions": [
+        {
+          "id": "claude-pro",
+          "name": "Claude Pro",
+          "monthlyUsd": 20,
+          "recommendedMaxHoursPerWeek": 12,
+          "note": "适合日常研发与文档润色，5 小时滚动窗口"
+        },
+        {
+          "id": "claude-max-5x",
+          "name": "Claude Max 5x",
+          "monthlyUsd": 100,
+          "recommendedMaxHoursPerWeek": 30,
+          "note": "适合高频 Claude Code 日常开发，5 倍滚动额度"
+        },
+        {
+          "id": "claude-max-20x",
+          "name": "Claude Max 20x",
+          "monthlyUsd": 200,
+          "recommendedMaxHoursPerWeek": 60,
+          "note": "适合重度多仓 Agent / 长上下文攻坚，20 倍额度"
+        }
+      ],
+      "apiModels": [
+        {
+          "id": "claude-sonnet-4.6",
+          "name": "Claude Sonnet 4.6 API（主力性价比）",
+          "inputPer1MUsd": 3.0,
+          "outputPer1MUsd": 15.0,
+          "isPrimary": true
+        },
+        {
+          "id": "claude-opus-5.5",
+          "name": "Claude Opus 5.5 API（旗舰深度推理）",
+          "inputPer1MUsd": 15.0,
+          "outputPer1MUsd": 75.0,
+          "isPrimary": false
+        }
+      ]
+    },
+    "openai": {
+      "label": "OpenAI ChatGPT / GPT-6.3 Astra",
+      "tokensPerHourM": 0.5,
+      "cacheDiscount": 0.75,
+      "subscriptions": [
+        {
+          "id": "chatgpt-go",
+          "name": "ChatGPT Go",
+          "monthlyUsd": 8,
+          "recommendedMaxHoursPerWeek": 5,
+          "note": "轻量日常问答与入门辅助"
+        },
+        {
+          "id": "chatgpt-plus",
+          "name": "ChatGPT Plus",
+          "monthlyUsd": 20,
+          "recommendedMaxHoursPerWeek": 15,
+          "note": "覆盖 90% 个人日常研发，GPT-6.3 约 3 倍额度"
+        },
+        {
+          "id": "chatgpt-pro-5x",
+          "name": "ChatGPT Pro 5x",
+          "monthlyUsd": 100,
+          "recommendedMaxHoursPerWeek": 35,
+          "note": "高频 Work / Codex 与长时推理任务"
+        },
+        {
+          "id": "chatgpt-pro-20x",
+          "name": "ChatGPT Pro 20x",
+          "monthlyUsd": 200,
+          "recommendedMaxHoursPerWeek": 60,
+          "note": "全天候 Persistent Mode 持久模式与重度研发"
+        }
+      ],
+      "apiModels": [
+        {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra API（标准短上下文）",
+          "inputPer1MUsd": 8.0,
+          "outputPer1MUsd": 40.0,
+          "isPrimary": true
+        },
+        {
+          "id": "gpt-5.4-mini",
+          "name": "GPT-5.4 mini API（轻量高并发）",
+          "inputPer1MUsd": 0.75,
+          "outputPer1MUsd": 4.5,
+          "isPrimary": false
+        }
+      ]
+    },
+    "codex": {
+      "label": "OpenAI Codex CLI / 云端任务与点数包",
+      "tokensPerHourM": 0.65,
+      "pointsPerHour": 6.5,
+      "plusIncludedMonthlyPoints": 180,
+      "cacheDiscount": 0.75,
+      "subscriptions": [
+        {
+          "id": "chatgpt-plus",
+          "name": "ChatGPT Plus（基础订阅）",
+          "monthlyUsd": 20,
+          "recommendedMaxHoursPerWeek": 8,
+          "note": "含日常基础 Codex 共享池额度，超额可叠加按需点数包"
+        },
+        {
+          "id": "chatgpt-pro-5x",
+          "name": "ChatGPT Pro 5x",
+          "monthlyUsd": 100,
+          "recommendedMaxHoursPerWeek": 32,
+          "note": "高频 Codex 持续跑任务更省心，不易触及共享池瓶颈"
+        },
+        {
+          "id": "chatgpt-pro-20x",
+          "name": "ChatGPT Pro 20x",
+          "monthlyUsd": 200,
+          "recommendedMaxHoursPerWeek": 60,
+          "note": "高并发长时 Persistent Mode 研发"
+        }
+      ],
+      "pointPacks": [
+        {
+          "id": "codex-250",
+          "name": "Codex 250 点包",
+          "points": 250,
+          "refCny": 88.0,
+          "note": "250 点基准档，适合发版冲刺周临时补点"
+        },
+        {
+          "id": "codex-500",
+          "name": "Codex 500 点包",
+          "points": 500,
+          "refCny": 170.5,
+          "note": "单点较 250 点档省约 3.1%"
+        },
+        {
+          "id": "codex-1000",
+          "name": "Codex 1000 点包",
+          "points": 1000,
+          "refCny": 341.0,
+          "note": "单点较 250 点档省约 3.1%"
+        },
+        {
+          "id": "codex-2500",
+          "name": "Codex 2500 点包",
+          "points": 2500,
+          "refCny": 781.0,
+          "note": "单点较 250 点档省约 11.3%，适合高频周期性冲刺"
+        }
+      ],
+      "apiModels": [
+        {
+          "id": "gpt-6.3-astra",
+          "name": "GPT-6.3 Astra API（等价按量参考）",
+          "inputPer1MUsd": 8.0,
+          "outputPer1MUsd": 40.0,
+          "isPrimary": true
+        }
+      ]
+    }
+  }
+}

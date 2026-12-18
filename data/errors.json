@@ -1,0 +1,986 @@
+[
+  {
+    "id": "claude-account-disabled",
+    "slug": "claude-account-disabled",
+    "vendor": "claude",
+    "severity": "high",
+    "title": "Claude 账号触发自动审核被禁用（Account disabled / suspended）",
+    "errorSignature": "Your account has been disabled after an automatic review",
+    "patterns": [
+      "account\\s+has\\s+been\\s+disabled",
+      "disabled\\s+after\\s+an\\s+automatic\\s+review",
+      "claude.*(suspended|banned|disabled)"
+    ],
+    "keywords": [
+      "claude",
+      "disabled",
+      "suspended",
+      "banned",
+      "automatic review",
+      "封号",
+      "账号被禁用",
+      "停权"
+    ],
+    "rootCause": "Anthropic 自动风控检测到高共享或高频跳变的网络出口、高风险预付卡拒付记录、多人共享会话或异常自动化调用特征。",
+    "steps": [
+      "优先止损与数据导出：若仍可打开设置页，立即进入 Settings -> Privacy -> Export data 申请导出历史对话，避免数据丢失。",
+      "检查本机出口与环境一致性：运行 curl -s https://ipinfo.io/json 确认当前出口国家与 ISP 归属，避免同一账号在多地区之间频繁切换。",
+      "提交客观英文申诉：通过官方受限页表单或 support@anthropic.com（API 账号发 api-support@anthropic.com）说明个人合法研发用途，等待人工复核，期间勿在同环境反复注册新号。"
+    ]
+  },
+  {
+    "id": "claude-kyc-verification",
+    "slug": "claude-kyc-verification",
+    "vendor": "claude",
+    "severity": "medium",
+    "title": "Claude 突然触发手机或身份核验（KYC Verification）",
+    "errorSignature": "Verify your identity / Additional verification required",
+    "patterns": [
+      "verify\\s+your\\s+identity",
+      "additional\\s+verification\\s+required",
+      "claude.*kyc"
+    ],
+    "keywords": [
+      "claude",
+      "kyc",
+      "verify your identity",
+      "identity verification",
+      "身份核验",
+      "身份验证",
+      "二次验证"
+    ],
+    "rootCause": "升级高配套餐、登录出口与支付账单国家存在偏差，或账号命中周期性反欺诈抽检时，系统会要求补充手机或身份核验。",
+    "steps": [
+      "核验域名真实性：确认弹窗域名严格为 claude.ai 或 console.anthropic.com，避免误点钓鱼链接。",
+      "锁定干净独立环境：使用独立浏览器 Profile 并固定单一受支持国家出口，运行 curl -s https://ipinfo.io/country 核对出口归属。",
+      "按官方指引一次性合规提交真实有效材料；若不具备对应地区证件，请勿提交伪造资料，防止直接触发永久封禁。"
+    ]
+  },
+  {
+    "id": "claude-sms-code-not-received",
+    "slug": "claude-sms-code-not-received",
+    "vendor": "claude",
+    "severity": "high",
+    "title": "Claude 注册或登录收不到短信验证码 / 手机号被拒",
+    "errorSignature": "This phone number cannot be used for verification",
+    "patterns": [
+      "phone\\s+number\\s+cannot\\s+be\\s+used",
+      "cannot\\s+send\\s+verification\\s+code",
+      "claude.*(sms|otp|phone)"
+    ],
+    "keywords": [
+      "claude",
+      "phone number",
+      "sms",
+      "verification code",
+      "收不到验证码",
+      "手机号被拒",
+      "voip"
+    ],
+    "rootCause": "Anthropic 严格拦截 VoIP 虚拟号段（如部分网络虚拟号与公共接码号段），或当前出口信誉较低导致短信网关拒绝下发。",
+    "steps": [
+      "立即停止高频重试：10 分钟内连续更换 3 个以上号码会直接给当前邮箱打上高风险标签，建议至少静置 24 小时。",
+      "排查号码类型与出口匹配度：优先使用非 VoIP 的真实海外实体 SIM 号码，并确保浏览器出口地区与号码归属地合理一致。",
+      "验证浏览器拦截项：新建干净 Chrome Profile（关闭广告拦截与脚本扩展），确保 Turnstile 人机校验通过后再请求短信。"
+    ]
+  },
+  {
+    "id": "claude-region-not-available",
+    "slug": "claude-region-not-available",
+    "vendor": "claude",
+    "severity": "medium",
+    "title": "Claude 提示当前所在地区暂不可用（Region Not Available）",
+    "errorSignature": "Claude is currently unavailable in your region / App unavailable in your region",
+    "patterns": [
+      "unavailable\\s+in\\s+your\\s+region",
+      "claude\\s+is\\s+currently\\s+unavailable",
+      "not\\s+available\\s+in\\s+your\\s+country"
+    ],
+    "keywords": [
+      "claude",
+      "region",
+      "unavailable",
+      "地区不可用",
+      "不支持的地区",
+      "香港"
+    ],
+    "rootCause": "当前出口 IP 归属地不在 Anthropic 支持名单内（注意香港等部分区域不在支持列表），或浏览器残留旧地区 Cookie / WebRTC 泄漏。",
+    "steps": [
+      "检测实际出口国家：在终端运行 curl -s https://ipinfo.io/json 与 curl -sI https://claude.ai 检查返回状态与归属国家。",
+      "切换并固定受支持地区（如美国、英国、日本、新加坡等受支持区域），避免按延迟自动漂移切区的分流策略。",
+      "清理 claude.ai 与 anthropic.com 的全部 Cookie 与 LocalStorage，重启浏览器后重新登录。"
+    ]
+  },
+  {
+    "id": "claude-rate-limit-429",
+    "slug": "claude-rate-limit-429",
+    "vendor": "claude",
+    "severity": "medium",
+    "title": "Claude API 报 429 rate_limit_error 限流",
+    "errorSignature": "429 rate_limit_error / Number of request tokens has exceeded your per-minute rate limit",
+    "patterns": [
+      "429.*rate_limit_error",
+      "rate_limit_error",
+      "exceeded\\s+your\\s+per-minute\\s+rate\\s+limit",
+      "anthropic.*429"
+    ],
+    "keywords": [
+      "claude",
+      "anthropic",
+      "429",
+      "rate_limit_error",
+      "rate limit",
+      "限流",
+      "tpm",
+      "rpm"
+    ],
+    "rootCause": "单分钟输入/输出 Token（ITPM/OTPM）或并发请求数（RPM）超出当前 Console Tier 限额，或单次请求携带过长未缓存上下文。",
+    "steps": [
+      "读取响应头定位瓶颈：使用 curl -i 或日志查看 retry-after、anthropic-ratelimit-tokens-remaining 等响应头，确认是 RPM 还是 ITPM 触顶。",
+      "启用 Prompt Caching 与指数退避：对固定系统提示词和长代码库前缀添加 cache_control，并在客户端实现尊重 Retry-After 的指数退避重试。",
+      "压缩无效上下文或分流模型：在 Claude Code 中定期执行 /compact，将简单检索与摘要任务切到 Sonnet / Haiku 降低每分钟 Token 峰值。"
+    ]
+  },
+  {
+    "id": "claude-code-401-unauthorized",
+    "slug": "claude-code-401-unauthorized",
+    "vendor": "claude",
+    "severity": "high",
+    "title": "Claude Code CLI 报 401 Authentication Error / invalid x-api-key",
+    "errorSignature": "401 authentication_error / invalid x-api-key / OAuth login loop",
+    "patterns": [
+      "401.*authentication_error",
+      "invalid\\s+x-api-key",
+      "claude.*(401|unauthorized|oauth\\s+login\\s+loop)"
+    ],
+    "keywords": [
+      "claude code",
+      "401",
+      "unauthorized",
+      "authentication_error",
+      "invalid x-api-key",
+      "oauth",
+      "登录失败"
+    ],
+    "rootCause": "终端环境变量中残留过期或错误的 ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN（会优先覆盖订阅登录），或终端与浏览器出口不一致导致 OAuth 回调校验失败。",
+    "steps": [
+      "检查冲突环境变量：在 macOS/Linux 运行 env | grep -i ANTHROPIC（Windows PowerShell 运行 Get-ChildItem Env:ANTHROPIC*），排查是否残留旧 API Key 或失效 BASE_URL。",
+      "重置本地凭证：取消冲突环境变量后执行 claude logout，再运行 claude --version 确认客户端已升级到最新版本。",
+      "同出口完成授权：确保终端代理环境变量与已登录 claude.ai 的浏览器出口完全一致，再执行 claude login 完成 OAuth 回调。"
+    ]
+  },
+  {
+    "id": "claude-code-proxy-connection-failed",
+    "slug": "claude-code-proxy-connection-failed",
+    "vendor": "claude",
+    "severity": "high",
+    "title": "Claude Code 终端连不上代理（ECONNREFUSED / TLS 握手失败）",
+    "errorSignature": "ECONNREFUSED / ETIMEDOUT / unable to verify the first certificate / fetch failed",
+    "patterns": [
+      "econnrefused",
+      "unable\\s+to\\s+verify\\s+the\\s+first\\s+certificate",
+      "self[_\\s]signed[_\\s]cert",
+      "claude.*(proxy|tls|etimedout|fetch\\s+failed)"
+    ],
+    "keywords": [
+      "claude code",
+      "proxy",
+      "econnrefused",
+      "etimedout",
+      "tls",
+      "fetch failed",
+      "代理",
+      "连接失败"
+    ],
+    "rootCause": "终端未继承系统 HTTPS 代理环境变量、代理端口未监听，或公司内网 SSL 中间人证书未被 Node.js 运行时信任。",
+    "steps": [
+      "核对代理环境变量与端口监听：运行 env | grep -iE 'http_proxy|https_proxy|no_proxy'（PowerShell 用 Get-ChildItem Env:*PROXY*），确认端口号与本地代理客户端一致。",
+      "实测 API 连通性与 TLS：运行 curl -vI https://api.anthropic.com 排查是 DNS 解析失败、端口拒绝还是 TLS 握手异常。",
+      "配置企业根证书与本地直连白名单：如遇自签证书报错，设置 NODE_EXTRA_CA_CERTS 指向企业 CA 证书路径，并配置 NO_PROXY=localhost,127.0.0.1。"
+    ]
+  },
+  {
+    "id": "claude-code-context-limit-exceeded",
+    "slug": "claude-code-context-limit-exceeded",
+    "vendor": "claude",
+    "severity": "low",
+    "title": "Claude Code 报 prompt is too long 上下文超限",
+    "errorSignature": "prompt is too long / input length and max_tokens exceed context limit",
+    "patterns": [
+      "prompt\\s+is\\s+too\\s+long",
+      "exceed\\s+context\\s+limit",
+      "maximum\\s+context\\s+length"
+    ],
+    "keywords": [
+      "claude code",
+      "prompt is too long",
+      "context limit",
+      "上下文超限",
+      "compact",
+      "token"
+    ],
+    "rootCause": "长会话不断累积文件内容、大体积构建日志或整份 lockfile 被读入上下文窗口，超出模型单次上下文上限。",
+    "steps": [
+      "立即压缩或清空当前会话：在 Claude Code 中输入 /compact 保留摘要，或在完成当前子任务后输入 /clear 开启新会话。",
+      "排查超大读取文件：将 node_modules、dist、大型构建产物与原始日志加入 .claudeignore，防止工具调用误吞巨型文本。",
+      "精简项目指令文件：将 CLAUDE.md 控制在核心目录约定与测试命令内，长任务拆分为带检查点的独立步骤执行。"
+    ]
+  },
+  {
+    "id": "claude-pro-message-limit-5h",
+    "slug": "claude-pro-message-limit-5h",
+    "vendor": "claude",
+    "severity": "low",
+    "title": "Claude Pro 5 小时滚动消息额度提前用完",
+    "errorSignature": "5-hour usage window reached / You have reached your message limit",
+    "patterns": [
+      "5-hour\\s+usage",
+      "reached\\s+your\\s+message\\s+limit",
+      "message\\s+limit.*claude",
+      "claude.*(5\\s*小时|额度用完|quota)"
+    ],
+    "keywords": [
+      "claude pro",
+      "5-hour",
+      "5小时",
+      "message limit",
+      "usage limit",
+      "额度用完",
+      "effort"
+    ],
+    "rootCause": "Claude 订阅按 5 小时滑动窗口累计上下文长度与思考深度消耗，长对话不清理或全程开启高 Effort / Opus 档位会成倍放大单轮耗额。",
+    "steps": [
+      "实施模型分级策略：日常代码检索与小改优先使用 Sonnet / Opus 常规档，复杂架构攻坚再切更高思考深度。",
+      "高频瘦身上下文：每完成一个小功能模块在 Claude Code 执行 /compact 或 /clear，避免把数十轮历史代码反复重送。",
+      "评估扩容与分流：运行 ai-cost-doctor cost --provider claude --hours 20 核算升级 Claude Max 5x 与双持分流的真实月度成本。"
+    ]
+  },
+  {
+    "id": "claude-max-card-declined",
+    "slug": "claude-max-card-declined",
+    "vendor": "claude",
+    "severity": "high",
+    "title": "Claude Pro / Max 升级付款被拒（Card Declined）",
+    "errorSignature": "Payment failed / Your card was declined on claude.ai",
+    "patterns": [
+      "claude.*(card\\s+was\\s+declined|payment\\s+failed)",
+      "payment\\s+failed.*claude",
+      "claude\\s+(pro|max).*declined"
+    ],
+    "keywords": [
+      "claude",
+      "claude max",
+      "card declined",
+      "payment failed",
+      "扣款失败",
+      "绑卡被拒"
+    ],
+    "rootCause": "Anthropic 对发卡行类型、卡段 BIN、账单邮编与登录出口一致性校验严格，预付虚拟卡与跨区信息不一致极易被直接拒付。",
+    "steps": [
+      "首次失败立刻停手：严禁连续更换多张卡片反复提交，避免连带触发账号自动禁用风控。",
+      "核对发卡行与账单信息：确认所用为支持美元周期扣款的实体外币卡，且账单国家/邮编与出口地区保持合理一致。",
+      "改用官方替代结算入口：若仅需基础 Pro 档，可评估对应区官方 App Store 应用内订阅，或查阅合规结算渠道对照。"
+    ]
+  },
+  {
+    "id": "chatgpt-payment-method-declined",
+    "slug": "chatgpt-payment-method-declined",
+    "vendor": "openai",
+    "severity": "high",
+    "title": "ChatGPT 提示支付方式被拒（Your card was declined / Could not verify）",
+    "errorSignature": "Your card was declined / We could not verify your payment method",
+    "patterns": [
+      "your\\s+card\\s+was\\s+declined",
+      "could\\s+not\\s+verify\\s+your\\s+payment\\s+method",
+      "unable\\s+to\\s+authenticate\\s+your\\s+payment\\s+method",
+      "try\\s+paying\\s+with\\s+a\\s+debit\\s+card"
+    ],
+    "keywords": [
+      "chatgpt",
+      "openai",
+      "card declined",
+      "payment method",
+      "stripe",
+      "拒付",
+      "绑卡被拒"
+    ],
+    "rootCause": "OpenAI 结算网关 Stripe Radar 检测到受限发卡行、被标记的预付卡 BIN 段、余额未留税费缓冲，或短时间连续失败超过 3 次触发冷却。",
+    "steps": [
+      "立即暂停重试 24 小时：10 分钟内连续失败超过 3 次会同时锁定当前账号与卡号，需先冷却再排查。",
+      "核对卡片权限与余额：确认签卡行已开启境外线上美元扣款，且可用余额高于标价 $3–$5（覆盖税费与预授权）。",
+      "使用干净环境核验：新建无扩展 Chrome Profile，跳过 Stripe Link 历史缓存并确保出口国家与账单地址匹配，或改用合规官方应用商店内购。"
+    ]
+  },
+  {
+    "id": "chatgpt-3ds-verification-failed",
+    "slug": "chatgpt-3ds-verification-failed",
+    "vendor": "openai",
+    "severity": "high",
+    "title": "ChatGPT Plus / Pro 支付 3DS 二次验证失败或超时",
+    "errorSignature": "3D Secure authentication failed / Authentication timeout",
+    "patterns": [
+      "3d\\s*secure",
+      "3ds\\s*(verification|auth).*fail",
+      "authentication\\s+timeout"
+    ],
+    "keywords": [
+      "3ds",
+      "3d secure",
+      "authentication failed",
+      "二次验证",
+      "验证弹窗",
+      "stripe"
+    ],
+    "rootCause": "发卡行强制触发 3DS2 身份核验时，浏览器拦截跨站验证 iframe、银行 App 推送静默或手机未开启境外短信接收导致 60 秒超时。",
+    "steps": [
+      "临时放行结算弹窗与 Cookie：关闭广告拦截/隐私盾插件（如 uBlock、Brave Shields），允许 stripe.com 与发卡行域名弹窗。",
+      "提前唤醒银行客户端：提交支付前将签卡银行 App 切至前台并确认境外交易通知权限已打开。",
+      "确认卡片 3DS2 支持度：若银行 App 完全未收到任何核验请求，说明请求在抵达发卡行前已被网关拦截，建议更换支持 3DS2 的合规卡片。"
+    ]
+  },
+  {
+    "id": "chatgpt-alipay-payment-failed",
+    "slug": "chatgpt-alipay-payment-failed",
+    "vendor": "openai",
+    "severity": "medium",
+    "title": "ChatGPT 订阅或相关结算渠道支付宝付款失败",
+    "errorSignature": "Alipay payment failed / Checkout callback interrupted",
+    "patterns": [
+      "alipay.*(fail|error|timeout|declined)",
+      "支付宝.*(失败|报错|无法付款|风控)"
+    ],
+    "keywords": [
+      "alipay",
+      "支付宝",
+      "付款失败",
+      "支付失败",
+      "回调超时",
+      "chatgpt"
+    ],
+    "rootCause": "跨境支付回调页面网络中断、浏览器中途关闭跳转页、账户触发跨境风控限额或目标官方区未开放该结算方式。",
+    "steps": [
+      "确认目标结算页是否原生支持支付宝，并在发起支付前保持网络稳定、不要中途关闭或刷新回调页面。",
+      "检查支付宝账单是否已扣款：若显示已扣款但页面超时，保留订单号等待 5–15 分钟同步，切勿立刻重复下单。",
+      "核算通道费率与替代方案：比对官方汇差与结算明细，可通过 ai-cost-doctor cost --provider openai --hours 10 核对月度预算。"
+    ]
+  },
+  {
+    "id": "chatgpt-unusual-activity-detected",
+    "slug": "chatgpt-unusual-activity-detected",
+    "vendor": "openai",
+    "severity": "medium",
+    "title": "ChatGPT 提示检测到设备异常活动（Unusual activity detected）",
+    "errorSignature": "Unusual activity has been detected from your device",
+    "patterns": [
+      "unusual\\s+activity\\s+has\\s+been\\s+detected",
+      "unusual\\s+activity\\s+detected"
+    ],
+    "keywords": [
+      "chatgpt",
+      "unusual activity",
+      "异常活动",
+      "设备异常",
+      "扩展冲突"
+    ],
+    "rootCause": "浏览器安装了自动注入/抓取脚本扩展、指纹伪装插件干扰，或当前出口 IP 短期并发请求过高触发反滥用防护。",
+    "steps": [
+      "新建纯净浏览器 Profile：不安装自动翻译注入、提示词抓取或共享 Cookie 插件，单独用于访问 chatgpt.com。",
+      "校准系统时间与出口：确认系统自动同步网络时间，并切换至低共享稳定海外出口，等待 15–30 分钟后重登。",
+      "检查是否存在后台脚本并发：排查本地终端或浏览器插件是否在后台高频轮询 ChatGPT 网页接口。"
+    ]
+  },
+  {
+    "id": "chatgpt-access-denied-1020",
+    "slug": "chatgpt-access-denied-1020",
+    "vendor": "openai",
+    "severity": "medium",
+    "title": "ChatGPT 报 Access Denied / Cloudflare 1020 / 403 访问被拒",
+    "errorSignature": "Access denied (Error 1020) / 403 Forbidden",
+    "patterns": [
+      "error\\s*1020",
+      "access\\s+denied.*1020",
+      "chatgpt.*403\\s+forbidden",
+      "cloudflare.*1020"
+    ],
+    "keywords": [
+      "1020",
+      "access denied",
+      "403",
+      "forbidden",
+      "cloudflare",
+      "chatgpt",
+      "访问被拒"
+    ],
+    "rootCause": "并非账号被封，而是出口 IP 网段触发 Cloudflare WAF 安全策略，或 chatgpt.com / auth.openai.com / oaistatic.com 走了不同出口造成分流分裂。",
+    "steps": [
+      "统一核心域名分流：确保 openai.com、chatgpt.com、auth.openai.com、oaistatic.com、oaiusercontent.com 走同一条低共享海外出口。",
+      "实测连通状态：在终端运行 curl -I https://chatgpt.com 与 ai-cost-doctor status 确认非官方全局故障。",
+      "清理站点状态：清除 chatgpt.com 与 openai.com 的 Cookie / LocalStorage，关闭改 UA 插件后刷新重试。"
+    ]
+  },
+  {
+    "id": "chatgpt-something-went-wrong",
+    "slug": "chatgpt-something-went-wrong",
+    "vendor": "openai",
+    "severity": "low",
+    "title": "ChatGPT 报 Something went wrong / Conversation not found",
+    "errorSignature": "Something went wrong while generating the response / Conversation not found",
+    "patterns": [
+      "something\\s+went\\s+wrong",
+      "conversation\\s+not\\s+found",
+      "unable\\s+to\\s+load\\s+conversation"
+    ],
+    "keywords": [
+      "chatgpt",
+      "something went wrong",
+      "conversation not found",
+      "加载失败",
+      "断流"
+    ],
+    "rootCause": "WebSocket/SSE 流式连接中途断开、浏览器登录态 Token 过期，或 OpenAI 上游出现短暂服务降级。",
+    "steps": [
+      "先查官方实时状态：运行 ai-cost-doctor status 排查 OpenAI 是否正处于部分降级或事件恢复期。",
+      "刷新登录态与缓存：点击退出登录并清理 chatgpt.com 的 LocalStorage / SessionStorage，再重新登录。",
+      "新开线程验证网络稳定性：若旧对话过长导致上下文渲染异常，先新建空白对话测试并确认代理稳定支持长连接。"
+    ]
+  },
+  {
+    "id": "chatgpt-plus-not-activated-after-payment",
+    "slug": "chatgpt-plus-not-activated-after-payment",
+    "vendor": "openai",
+    "severity": "medium",
+    "title": "ChatGPT Plus 已扣款但账号仍显示 Free 未到账",
+    "errorSignature": "Payment succeeded but account still shows Free plan / Subscription not active",
+    "patterns": [
+      "still\\s+shows\\s+free",
+      "not\\s+activated\\s+after\\s+payment",
+      "subscription\\s+not\\s+syncing",
+      "扣款.*(未到账|仍是\\s*free|没生效)"
+    ],
+    "keywords": [
+      "chatgpt plus",
+      "未到账",
+      "扣款成功",
+      "free",
+      "未生效",
+      "restore purchase",
+      "查单"
+    ],
+    "rootCause": "前端订阅状态缓存延迟、网页端与移动端登录了不同邮箱账号（如 Apple 隐藏邮箱 vs Gmail），或 App Store 内购收据尚未回传同步。",
+    "steps": [
+      "核对扣款邮箱与当前登录邮箱：检查邮件收据或 Apple/Google 账单，确认付款邮箱与 ChatGPT 左下角显示的邮箱完全一致。",
+      "强制刷新权限态：在网页端退出重登（移动端在设置中点击 Restore Purchases / 恢复购买），等待 5–10 分钟同步。",
+      "凭官方收据联系支持：若超过 1 小时仍为 Free，保留 Stripe 收据编号或 App Store 订单号在 help.openai.com 提交工单核销。"
+    ]
+  },
+  {
+    "id": "chatgpt-audio-upload-failed",
+    "slug": "chatgpt-audio-upload-failed",
+    "vendor": "openai",
+    "severity": "medium",
+    "title": "GPT-6.3 Astra 音频/视频上传失败或 Media processing timeout",
+    "errorSignature": "Native Audio / Video upload failed / Media processing timeout",
+    "patterns": [
+      "audio\\s+upload\\s+failed",
+      "media\\s+processing\\s+timeout",
+      "native\\s+audio.*fail",
+      "voice\\s+upload\\s+error"
+    ],
+    "keywords": [
+      "audio",
+      "video",
+      "media processing timeout",
+      "录音上传失败",
+      "语音上传",
+      "gpt-6.3",
+      "astra"
+    ],
+    "rootCause": "原生多模态音视频文件体积偏大、封装编码不兼容，或上传分片经过 oaiusercontent.com 时线路丢包/切区导致超时。",
+    "steps": [
+      "转换为标准封装格式：优先使用 MP3 / WAV / M4A 音频或 MP4 (H.264 + AAC) 视频，过长素材先用 ffmpeg 分段裁剪或适度降码率。",
+      "核查媒体域名分流一致性：确保 chatgpt.com、oaiusercontent.com、oaistatic.com 走同一条低丢包稳定线路。",
+      "换干净浏览器环境测试：在无抓包或广告拦截插件的 Chrome Profile 中重试，并确认已切换到对应支持原生媒体的模型入口。"
+    ]
+  },
+  {
+    "id": "chatgpt-skydive-unavailable",
+    "slug": "chatgpt-skydive-unavailable",
+    "vendor": "openai",
+    "severity": "low",
+    "title": "OpenAI Skydive 桌面代理找不到入口或灰显不可用",
+    "errorSignature": "Skydive unavailable / Desktop agent greyed out / Feature not enabled",
+    "patterns": [
+      "skydive.*(unavailable|not\\s+available|greyed\\s+out|missing|not\\s+found)",
+      "skydive.*(不可用|找不到|灰显)"
+    ],
+    "keywords": [
+      "skydive",
+      "openai",
+      "desktop agent",
+      "灰显",
+      "找不到入口",
+      "桌面代理"
+    ],
+    "rootCause": "客户端版本未更新、账号订阅档位或灰度批次尚未覆盖、系统辅助功能/录屏权限未授予，或出口位于受限区域。",
+    "steps": [
+      "升级客户端并核对订阅权限：将 ChatGPT 桌面端升级至最新版本，确认账号处于有效 Plus / Pro 订阅并退出重登刷新灰度特性标记。",
+      "检查操作系统权限：在系统设置中核对桌面端所需的辅助功能、屏幕录制或本地工作区文件访问权限是否已放行。",
+      "核查出口地区与官方公告：确认出口在常规受支持地区，并运行 ai-cost-doctor status 排除桌面特性临时维护。"
+    ]
+  },
+  {
+    "id": "chatgpt-account-deactivated",
+    "slug": "chatgpt-account-deactivated",
+    "vendor": "openai",
+    "severity": "high",
+    "title": "ChatGPT 提示账号已被停用（Your OpenAI account has been deactivated）",
+    "errorSignature": "Your account was deactivated / Your OpenAI account has been deactivated",
+    "patterns": [
+      "account\\s+(was|has\\s+been)\\s+deactivated",
+      "openai\\s+account.*deactivated"
+    ],
+    "keywords": [
+      "chatgpt",
+      "openai",
+      "deactivated",
+      "账号停用",
+      "停权",
+      "封号"
+    ],
+    "rootCause": "常见诱因包括多人共享拼车、银行卡 Chargeback 争议退款、第三方非官方抓包扩展，或短时间内跨多国高频跳变登录。",
+    "steps": [
+      "检查注册邮箱通知：在收件箱与垃圾箱检索 OpenAI 停用邮件，明确属于支付争议还是使用条款/环境风控。",
+      "通过官方渠道提交申诉：访问 help.openai.com 提交简洁英文工单，客观说明个人合规研发用途并配合身份核验。",
+      "先清隐患再做迁移：排查并停用异常浏览器扩展与高共享出口，切勿在原污染环境下连续批量注册新账号。"
+    ]
+  },
+  {
+    "id": "codex-usage-limit-reached",
+    "slug": "codex-usage-limit-reached",
+    "vendor": "codex",
+    "severity": "medium",
+    "title": "Codex 提示 usage limit reached 额度上限",
+    "errorSignature": "Codex usage limit reached / Persistent Mode quota exhausted",
+    "patterns": [
+      "codex.*usage\\s+limit\\s+reached",
+      "usage\\s+limit\\s+reached",
+      "persistent\\s+mode.*limit"
+    ],
+    "keywords": [
+      "codex",
+      "usage limit",
+      "limit reached",
+      "额度用完",
+      "点数包",
+      "persistent mode"
+    ],
+    "rootCause": "长时 Codex / Persistent Mode 任务反复触发构建、单测和代码检索，消耗完当前周期的 Plus / Pro 配额。",
+    "steps": [
+      "清理挂起的后台任务：检查 Codex 任务队列中是否有陷入死循环编译或闲置的长任务，先中止释放额度。",
+      "缩小单次任务上下文：将大型重构拆分为带单测检查点的小任务，明确限制扫描目录减少无效 Token 消耗。",
+      "核算补点或升级临界点：运行 ai-cost-doctor cost --provider codex --hours 15 对比 Plus + 按需点数包与 Pro 5x 的月度回本线。"
+    ]
+  },
+  {
+    "id": "codex-shared-pool-draining-fast",
+    "slug": "codex-shared-pool-draining-fast",
+    "vendor": "codex",
+    "severity": "low",
+    "title": "ChatGPT 聊天与 Codex 共享池额度消耗过快",
+    "errorSignature": "Shared quota pool draining fast / Codex and ChatGPT usage cap hit early",
+    "patterns": [
+      "shared\\s+pool.*(drain|fast|limit)",
+      "共享池.*(额度|掉太快|消耗)"
+    ],
+    "keywords": [
+      "codex",
+      "shared pool",
+      "共享池",
+      "额度掉太快",
+      "分流",
+      "省额"
+    ],
+    "rootCause": "高思考深度推理、多模态大附件对话与多轮 Codex 自动测试共享同一订阅额度池，导致高峰期快速见底。",
+    "steps": [
+      "按任务复杂度分级选模：常规文档问答与语法查询改用轻量模型，把高档位推理留给核心代码变更与故障排查。",
+      "控制每轮改动与上下文边界：在仓库根目录维护精简的 AGENTS.md，先定位具体文件再让 Codex 动手，避免全仓盲扫。",
+      "评估弹性补点或双持分流：发版冲刺周按需叠加 Codex 点数包，或用 ai-cost-doctor cost --provider codex 核算长期套餐配置。"
+    ]
+  },
+  {
+    "id": "codex-cli-login-failed",
+    "slug": "codex-cli-login-failed",
+    "vendor": "codex",
+    "severity": "high",
+    "title": "Codex CLI 登录跳转失败 / OAuth 回调超时",
+    "errorSignature": "Codex CLI login failed / OAuth callback timeout / localhost callback refused",
+    "patterns": [
+      "codex.*(login\\s+failed|oauth|callback\\s+timeout)",
+      "localhost.*callback.*(refused|timeout)"
+    ],
+    "keywords": [
+      "codex",
+      "codex cli",
+      "login failed",
+      "oauth",
+      "回调超时",
+      "登录失败"
+    ],
+    "rootCause": "系统代理劫持了 localhost / 127.0.0.1 本地回调端口、终端代理未生效，或远程 SSH 环境下未转发回调端口。",
+    "steps": [
+      "放行本地回环直连：在终端设置 NO_PROXY=localhost,127.0.0.1，避免浏览器回调 127.0.0.1 被转发到外部代理。",
+      "对齐终端与浏览器代理：运行 env | grep -i proxy 与 curl -I https://auth.openai.com 检查网络连通性，远程 SSH 场景使用设备码登录或端口转发。",
+      "更新客户端并清理旧会话：升级 @openai/codex 到最新版本，执行 codex logout 后重新执行 codex login。"
+    ]
+  },
+  {
+    "id": "codex-sandbox-permission-denied",
+    "slug": "codex-sandbox-permission-denied",
+    "vendor": "codex",
+    "severity": "medium",
+    "title": "Codex 沙箱写入被拒（Permission Denied）与网络受限",
+    "errorSignature": "Sandbox permission denied / EACCES / Read-only file system / Network disabled in sandbox",
+    "patterns": [
+      "codex.*(sandbox|permission\\s+denied|eacces|read-only)",
+      "network\\s+disabled\\s+in\\s+sandbox",
+      "sandbox.*write.*denied"
+    ],
+    "keywords": [
+      "codex",
+      "sandbox",
+      "permission denied",
+      "eacces",
+      "沙箱",
+      "写入被拒",
+      "只读"
+    ],
+    "rootCause": "Codex 默认启用工作区只读或最小权限沙箱策略，禁止越界写入工作目录外路径或在未授权情况下发起外部网络访问。",
+    "steps": [
+      "确认目标写入路径：检查命令是否尝试写入项目根目录之外的全局缓存目录（如 C 盘或 /usr/local），优先将缓存重定向到当前项目目录内。",
+      "核对 Codex 沙箱模式配置：查看 ~/.codex/config.toml 或启动参数中的 sandbox / approval 策略，按最小权限原则调整为 workspace-write。",
+      "拆分依赖安装与编码步骤：需要拉取外部包时先在宿主终端完成 npm/pip 依赖安装，再让 Codex 在离线沙箱内执行构建与测试。"
+    ]
+  },
+  {
+    "id": "codex-points-redeem-failed",
+    "slug": "codex-points-redeem-failed",
+    "vendor": "codex",
+    "severity": "medium",
+    "title": "Codex 点数包兑换失败（账号条件 / 地区 / 有效期核对）",
+    "errorSignature": "Redemption failed / Code invalid or ineligible account for Codex credits",
+    "patterns": [
+      "codex.*(redeem|redemption|credit.*code).*fail",
+      "点数.*兑换失败",
+      "卡密.*兑换失败"
+    ],
+    "keywords": [
+      "codex",
+      "redeem",
+      "redemption failed",
+      "点数包",
+      "兑换失败",
+      "credits"
+    ],
+    "rootCause": "目标账号当前订阅档位未满足兑换门槛、账号存在未结清账单冲突、兑换码存在地区/大小写误输入或已过期。",
+    "steps": [
+      "核对账号基础资格：登录网页端检查当前订阅状态是否激活且无逾期账单，部分点数包要求账号先具备有效 Plus / Pro 订阅。",
+      "核对兑换码与地区环境：去除首尾多余空格逐字复核，并在干净独立浏览器 Profile 及对应支持地区出口下重新提交。",
+      "保留报错截屏核对批次：若提示已使用或地区不匹配，停止反复提交并凭完整报错文案与订单凭证联系对应发放渠道核验。"
+    ]
+  },
+  {
+    "id": "codex-api-429-insufficient-quota",
+    "slug": "codex-api-429-insufficient-quota",
+    "vendor": "codex",
+    "severity": "high",
+    "title": "OpenAI / Codex API 报 429 insufficient_quota 额度不足",
+    "errorSignature": "429 insufficient_quota / You exceeded your current quota, please check your plan and billing details",
+    "patterns": [
+      "insufficient_quota",
+      "exceeded\\s+your\\s+current\\s+quota",
+      "429.*quota"
+    ],
+    "keywords": [
+      "429",
+      "insufficient_quota",
+      "exceeded your current quota",
+      "openai",
+      "codex",
+      "api",
+      "余额不足"
+    ],
+    "rootCause": "OpenAI API 预付余额已耗尽、月度 Hard Limit 设得过低，或误以为 ChatGPT Plus 网页订阅会自动包含 API 计费额度。",
+    "steps": [
+      "区分订阅与 API 计费体系：ChatGPT Plus/Pro 网页订阅与 platform.openai.com API 预付余额相互独立，需在 API Billing 页面单独核对余额。",
+      "检查本地环境变量来源：运行 env | grep -i OPENAI_API_KEY（PowerShell 用 $env:OPENAI_API_KEY），确认未误绑定到余额为 0 的旧项目 Key。",
+      "核对项目 Spend Limit：在 OpenAI Platform -> Settings -> Limits 查看项目与组织月度硬上限，必要时用 ai-cost-doctor cost --provider codex 核算订阅与 API 差价。"
+    ]
+  },
+  {
+    "id": "gemini-ultra-not-supported-region",
+    "slug": "gemini-ultra-not-supported-region",
+    "vendor": "gemini",
+    "severity": "medium",
+    "title": "Gemini Pro / Ultra 提示所在地区不支持或家庭组受限",
+    "errorSignature": "Gemini isn't currently supported in your country / Family group region restriction",
+    "patterns": [
+      "gemini.*(not\\s+supported|unavailable).*(country|region)",
+      "google\\s+ai\\s+(pro|ultra).*not\\s+available",
+      "family\\s+group.*(region|country)"
+    ],
+    "keywords": [
+      "gemini",
+      "google ai",
+      "ultra",
+      "not supported in your country",
+      "地区不支持",
+      "家庭组"
+    ],
+    "rootCause": "Google 账号关联的付款资料国家（pay.google.com）、Play 国家归属与当前网络出口不一致，或账号年龄/Workspace 策略受限。",
+    "steps": [
+      "核对付款资料国家：访问 pay.google.com -> Settings 检查是否保留了多个冲突国家的付款资料，确保仅保留目标支持国家。",
+      "验证出口地区与 DNS：运行 curl -s https://ipinfo.io/json 确认当前出口位于美国/日本/英国等支持区域，且无 IPv6 归属地泄漏。",
+      "排查账号类型限制：确认非受管理员限制的 Google Workspace 教育/企业账号，且 Google 账号已完成基础年龄核验。"
+    ]
+  },
+  {
+    "id": "cursor-too-many-free-trials",
+    "slug": "cursor-too-many-free-trials",
+    "vendor": "cursor",
+    "severity": "high",
+    "title": "Cursor 报 Too many free trial accounts used on this machine",
+    "errorSignature": "Too many free trial accounts used on this machine",
+    "patterns": [
+      "too\\s+many\\s+free\\s+trial\\s+accounts",
+      "free\\s+trial.*this\\s+machine"
+    ],
+    "keywords": [
+      "cursor",
+      "too many free trial",
+      "this machine",
+      "试用账号过多",
+      "设备限制"
+    ],
+    "rootCause": "同一设备反复注册多个免费试用邮箱触发了客户端设备指纹限制。",
+    "steps": [
+      "停用来路不明的重置脚本：第三方机器码修改工具易破坏 IDE 配置并带来凭据泄露风险，不建议继续使用。",
+      "切换正规单一付费账号：在 Cursor Settings -> General 退出旧试用号，登录单一有效付费订阅账号并重启 IDE。",
+      "按预算合理分流工具链：若仅轻度使用，可将部分命令行编码任务分流至 Codex / Claude Code 或按量 API，降低月度总开销。"
+    ]
+  },
+  {
+    "id": "ai-subscription-invoice-reimbursement",
+    "slug": "ai-subscription-invoice-reimbursement",
+    "vendor": "billing",
+    "severity": "low",
+    "title": "企业或高校报销 ChatGPT / Claude / Codex 订阅开票排查",
+    "errorSignature": "Invoice / VAT / Tax receipt required for reimbursement",
+    "patterns": [
+      "(invoice|receipt|reimbursement).*(chatgpt|claude|codex|openai|anthropic)",
+      "(报销|电子普票|发票).*(chatgpt|claude|codex|ai)"
+    ],
+    "keywords": [
+      "invoice",
+      "reimbursement",
+      "报销",
+      "开票",
+      "电子普票",
+      "发票",
+      "高校",
+      "企业"
+    ],
+    "rootCause": "海外官方收据多为美元 Invoice/Receipt，不含国内增值税发票抬头与税号，直接走国内财务或高校科研经费报销常被退单。",
+    "steps": [
+      "先向单位财务确认单据口径：核实是否接受海外官方 Stripe 英文 Invoice + 银行信用卡对账单，或必须提供国内增值税电子普通发票。",
+      "下载完整官方收据：在 OpenAI / Anthropic / Cursor 的 Billing -> Invoices 页面补全公司英文抬头与税号后再导出 PDF。",
+      "提前规划合规采购渠道：若团队明确需要国内合规电子普票与对公结算，采购前先核对支持开票的合规方案与抬头信息。"
+    ]
+  },
+  {
+    "id": "ai-subscription-usdt-payment-guide",
+    "slug": "ai-subscription-usdt-payment-guide",
+    "vendor": "billing",
+    "severity": "low",
+    "title": "订阅结算仅支持 USDT 或缺少外币卡时的合规排查与分流",
+    "errorSignature": "Only USDT supported / Missing international card for AI subscription",
+    "patterns": [
+      "only\\s+usdt",
+      "usdt.*(payment|subscription|chatgpt|claude|codex)",
+      "仅支持\\s*usdt"
+    ],
+    "keywords": [
+      "usdt",
+      "支付分流",
+      "外币卡",
+      "结算",
+      "订阅",
+      "billing"
+    ],
+    "rootCause": "部分海外通道因风控或收单限制未开放国内常见支付方式，导致没有外币卡或数字资产的个人开发者无法直接完成结算。",
+    "steps": [
+      "先核对所有官方原生通道：优先评估本人名下支持的 Visa/Mastercard 外币卡、官方应用商店合规内购或企业 API 结算。",
+      "防范高风险链路与假站：任何大额支付前核验域名与订单条款，切勿在非可信页面输入账号密码或私钥。",
+      "使用成本矩阵比对总价：先通过 ai-cost-doctor cost 算清汇率、手续费与套餐回本线，再选择最稳妥的长期订阅方案。"
+    ]
+  },
+  {
+    "id": "cursor-http2-proxy-error",
+    "slug": null,
+    "vendor": "cursor",
+    "severity": "medium",
+    "title": "Cursor 对话断连 / HTTP/2 Stream Error / 502 / 503",
+    "errorSignature": "Connection failed / Error 502 / 503 / HTTP/2 stream error",
+    "patterns": [
+      "http/?2\\s+stream\\s+error",
+      "cursor.*(502|503|connection\\s+failed|stream\\s+error)"
+    ],
+    "keywords": [
+      "cursor",
+      "http/2",
+      "http2",
+      "502",
+      "503",
+      "stream error",
+      "断连"
+    ],
+    "rootCause": "本地代理协议对 HTTP/2 长连接流式转发兼容性不佳，或系统代理与 IDE 内置代理配置叠加冲突。",
+    "steps": [
+      "关闭 IDE 的 HTTP/2：打开 Cursor Settings 搜索 http2，勾选 Disable HTTP/2（回退到更稳定的 HTTP/1.1）并重启 IDE。",
+      "排查双重代理冲突：检查 IDE 设置中的 http.proxy 是否与系统代理重复叠加，优先仅保留单一明确配置。",
+      "核验上游服务状态：运行 ai-cost-doctor status 确认 Cursor 官方状态正常，并切换低丢包稳定出口线路。"
+    ]
+  },
+  {
+    "id": "cursor-fast-request-limit",
+    "slug": null,
+    "vendor": "cursor",
+    "severity": "low",
+    "title": "Cursor Pro 快速请求耗尽，掉入慢速排队",
+    "errorSignature": "You've reached your fast request limit / Slow request queue",
+    "patterns": [
+      "fast\\s+request\\s+limit",
+      "slow\\s+request\\s+queue"
+    ],
+    "keywords": [
+      "cursor",
+      "fast request",
+      "slow queue",
+      "快速请求",
+      "慢速排队"
+    ],
+    "rootCause": "高频开启 Max / Thinking 高倍率模型或大上下文 Agent 循环导致月度快速配额提前耗尽。",
+    "steps": [
+      "查看消耗明细：登录 Cursor Dashboard -> Billing 检查各模型倍率与实际消耗分布。",
+      "关闭非必要高倍率开关：日常小改动改用常规主力模型，大型重构先拆清任务边界再执行。",
+      "合理跨工具分流：发版高峰期可搭配 Codex 或 Claude Code 分担重度任务，避免单一工具超额按量计费。"
+    ]
+  },
+  {
+    "id": "gemini-api-proxy-timeout",
+    "slug": null,
+    "vendor": "gemini",
+    "severity": "medium",
+    "title": "Gemini API / CLI 代理超时或报 429 RESOURCE_EXHAUSTED",
+    "errorSignature": "429 RESOURCE_EXHAUSTED / generativelanguage.googleapis.com timeout",
+    "patterns": [
+      "resource_exhausted",
+      "generativelanguage\\.googleapis\\.com.*(timeout|failed|econnrefused)",
+      "gemini.*(429|proxy|timeout)"
+    ],
+    "keywords": [
+      "gemini",
+      "resource_exhausted",
+      "429",
+      "googleapis",
+      "代理超时",
+      "配额"
+    ],
+    "rootCause": "免费层 RPM/TPM 配额触顶、区域受限出口拦截，或终端未正确配置 HTTPS_PROXY 访问 generativelanguage.googleapis.com。",
+    "steps": [
+      "测试终端直连与代理连通性：运行 curl -I https://generativelanguage.googleapis.com 确认 DNS 与代理端口畅通。",
+      "核对 API Key 所属项目计费层级：在 Google AI Studio 检查是否仍处于免费层配额，必要时绑定合规计费项目或开启 Context Caching。",
+      "添加客户端退避重试与状态检查：对 429 RESOURCE_EXHAUSTED 实现指数退避，并运行 ai-cost-doctor status 核对 Google 服务状态。"
+    ]
+  },
+  {
+    "id": "claude-code-mcp-timeout",
+    "slug": null,
+    "vendor": "claude",
+    "severity": "medium",
+    "title": "Claude Code / Desktop MCP Server 连接超时或启动失败",
+    "errorSignature": "MCP server connection failed / Request timed out / stdio transport closed",
+    "patterns": [
+      "mcp\\s+server.*(fail|timeout|closed)",
+      "claude.*mcp.*(timeout|error|failed)"
+    ],
+    "keywords": [
+      "claude",
+      "claude code",
+      "mcp",
+      "timeout",
+      "stdio",
+      "连接超时",
+      "no_proxy"
+    ],
+    "rootCause": "本地代理拦截了 localhost/127.0.0.1 通信、MCP 配置文件 JSON 语法错误，或 Windows 下 npx/node/uvx 未写绝对路径导致子进程无法拉起。",
+    "steps": [
+      "放行本地回环直连：在环境变量中设置 NO_PROXY=localhost,127.0.0.1，并排查是否存在冲突的 ANTHROPIC_BASE_URL。",
+      "手工试跑 MCP 启动命令：将 .mcp.json 或 claude_desktop_config.json 中的 command 与 args 复制到终端直接执行，查看完整 stderr 报错。",
+      "改用绝对路径并校验目录权限：Windows 环境下将 node / npx / uvx 替换为绝对路径，确认挂载工作目录具备当前用户读写权限。"
+    ]
+  },
+  {
+    "id": "claude-code-credit-balance-low",
+    "slug": null,
+    "vendor": "claude",
+    "severity": "low",
+    "title": "Claude Code 提示 Credit balance is too low（误走 API 而非订阅）",
+    "errorSignature": "Your credit balance is too low to access the Anthropic API",
+    "patterns": [
+      "credit\\s+balance\\s+is\\s+too\\s+low",
+      "api\\s+billing\\s+required"
+    ],
+    "keywords": [
+      "claude",
+      "claude code",
+      "credit balance",
+      "too low",
+      "余额不足",
+      "anthropic_api_key"
+    ],
+    "rootCause": "Shell 配置文件残留了 ANTHROPIC_API_KEY，导致 Claude Code 优先走 Anthropic Console API 按量扣费，而忽略了已开通的 Pro/Max 订阅。",
+    "steps": [
+      "检查当前环境变量：在终端运行 echo $ANTHROPIC_API_KEY（PowerShell 运行 $env:ANTHROPIC_API_KEY），确认是否非空。",
+      "移除冲突的 API Key：从 ~/.zshrc、~/.bashrc 或 PowerShell Profile 中注释该变量，并在当前会话 unset / Remove-Item 清除。",
+      "切换回订阅认证：执行 claude logout 后重新运行 claude login，在浏览器中选择 Claude.ai 订阅账号完成登录。"
+    ]
+  },
+  {
+    "id": "apple-google-billing-lock",
+    "slug": null,
+    "vendor": "billing",
+    "severity": "high",
+    "title": "Apple App Store 锁单或 Google Play 报 OR-CCSEH-21 / OR-HDT-01",
+    "errorSignature": "Your purchase could not be completed / OR-CCSEH-21 / OR-HDT-01",
+    "patterns": [
+      "your\\s+purchase\\s+could\\s+not\\s+be\\s+completed",
+      "or-ccseh-21",
+      "or-hdt-01"
+    ],
+    "keywords": [
+      "apple",
+      "app store",
+      "google play",
+      "or-ccseh-21",
+      "or-hdt-01",
+      "锁单",
+      "内购失败"
+    ],
+    "rootCause": "新注册美区 Apple ID 刚充礼品卡立刻大额内购触发反欺诈锁单，或 Google 付款资料国家与设备/网络出口地区冲突。",
+    "steps": [
+      "停止连续点击购买：触发 Apple 锁单后先静置 24 小时，联系 Apple 官方在线客服说明正常个人应用订阅请求人工解锁。",
+      "清理 Google 冲突付款资料：打开 pay.google.com 仅保留目标支持国家资料，确保扣款全程保持对应国家稳定出口。",
+      "避免非正规来源礼品卡：仅通过官方认可渠道按需小额购买礼品卡，或评估网页端官方渠道对比。"
+    ]
+  }
+]
